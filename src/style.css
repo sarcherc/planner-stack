@@ -14,6 +14,10 @@
   font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
+.font-handwritten {
+  font-family: "Caveat", "Kiwi Maru", "Noto Sans TC", cursive, sans-serif;
+}
+
 .stationery-page-bg {
   background-color: #f4f6fc;
   background-image: linear-gradient(
@@ -25,10 +29,9 @@
   background-size: auto;
 }
 
-/* Subtle bright grid background for the preview workspace */
+/* Crisp dot grid background for the Live Preview card */
 .workspace-pattern {
-  background-color: rgba(255, 255, 255, 0.9);
-  background-image: linear-gradient(to right, rgba(180, 188, 210, 0.22) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(180, 188, 210, 0.22) 1px, transparent 1px);
-  background-size: 20px 20px;
+  background-color: rgba(255, 255, 255, 0.92);
+  background-image: radial-gradient(#cdd3e2 1.25px, transparent 1.25px);
+  background-size: 16px 16px;
 }

@@ -29,8 +29,19 @@ export function compressImageToBase64(file, maxWidth = 600, quality = 0.85) {
           return
         }
 
+        ctx.clearRect(0, 0, targetWidth, targetHeight)
         ctx.drawImage(img, 0, 0, targetWidth, targetHeight)
-        const base64 = canvas.toDataURL('image/jpeg', quality)
+
+        // Preserve alpha transparency for PNG/WebP/GIF/SVG; use JPEG for opaque photos
+        const keepAlpha =
+          file.type === 'image/png' ||
+          file.type === 'image/webp' ||
+          file.type === 'image/gif' ||
+          file.type === 'image/svg+xml'
+
+        const base64 = keepAlpha
+          ? canvas.toDataURL('image/png')
+          : canvas.toDataURL('image/jpeg', quality)
         resolve(base64)
       }
       img.src = reader.result

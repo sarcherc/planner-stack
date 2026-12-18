@@ -37,7 +37,7 @@ const emit = defineEmits(['close', 'download'])
       <div class="flex justify-center rounded-xl bg-[#F7F7FB] border border-[#E4E4EF] p-3 max-h-[60vh] overflow-auto">
         <img
           :src="imageUrl"
-          alt="2027 Planner Stack"
+          alt="2027 Planner Line Up"
           class="max-h-[52vh] w-auto rounded-lg shadow-sm select-auto"
         />
       </div>

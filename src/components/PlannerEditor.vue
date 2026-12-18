@@ -226,9 +226,9 @@ function generateSubtitle() {
             v-show="expandedId === planner.id"
             class="border-t border-[#E4E4EF] bg-white p-3.5 space-y-3"
           >
-            <!-- 品牌 / 名稱 -->
+            <!-- 牌子 / 名稱 -->
             <div>
-              <label class="block text-xs font-medium text-[#666666] mb-1">品牌 / 名稱</label>
+              <label class="block text-xs font-medium text-[#666666] mb-1">牌子 / 名稱</label>
               <div class="flex flex-col sm:flex-row gap-2">
                 <select
                   :value="isCustomBrand(planner) ? '__custom__' : planner.name"
@@ -245,7 +245,7 @@ function generateSubtitle() {
                   type="text"
                   :value="planner.name"
                   @input="updateField(index, 'name', $event.target.value)"
-                  placeholder="輸入手帳品牌或名稱"
+                  placeholder="輸入手帳牌子或名稱"
                   maxlength="36"
                   class="flex-1 rounded-xl border border-[#E4E4EF] bg-[#F7F7FB] px-3 py-2 text-sm text-[#222222] focus:border-[#A6622B] focus:bg-white focus:outline-none"
                 />
@@ -385,6 +385,9 @@ function generateSubtitle() {
                   移除照片
                 </button>
               </div>
+              <p class="mt-1.5 text-[11px] text-[#7A7A8C] leading-snug">
+                💡 小貼士：可先用手機相簿內置功能長按手帳「去背」並儲存再上傳，拼貼效果更佳！
+              </p>
               <p v-if="uploadErrorMap[planner.id]" class="mt-1 text-xs text-[#A85848]">
                 {{ uploadErrorMap[planner.id] }}
               </p>

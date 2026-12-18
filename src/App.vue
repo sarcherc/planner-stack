@@ -21,6 +21,7 @@ const state = reactive({
   template: 'grid',
   bgTheme: 'cream',
   aspectRatio: '9:16',
+  stickerWhiteBorder: true,
   planners: [],
 })
 
@@ -37,9 +38,11 @@ const currentRatio = computed(
 function applyState(source) {
   state.handle = source.handle ?? ''
   state.subtitle = source.subtitle ?? ''
-  state.template = source.template ?? 'grid'
+  const incomingTemplate = source.template ?? 'grid'
+  state.template = incomingTemplate === 'minimal' ? 'collage' : incomingTemplate
   state.bgTheme = source.bgTheme ?? 'cream'
   state.aspectRatio = source.aspectRatio ?? '9:16'
+  state.stickerWhiteBorder = source.stickerWhiteBorder ?? true
   state.planners = Array.isArray(source.planners)
     ? source.planners.map((p) => ({ ...p }))
     : []
@@ -124,6 +127,15 @@ async function exportImage() {
       backgroundColor: null,
       onclone: (_doc, clonedEl) => {
         clonedEl.style.transform = 'none'
+        // Compensate for html2canvas baseline offset on Caveat/handwritten fonts
+        clonedEl.querySelectorAll('.font-handwritten > div').forEach((el) => {
+          el.style.position = 'relative'
+          el.style.top = '-3.5px'
+        })
+        clonedEl.querySelectorAll('.polaroid-size-badge').forEach((el) => {
+          el.style.paddingTop = '3.5px'
+          el.style.paddingBottom = '1px'
+        })
       },
     })
 
@@ -202,7 +214,7 @@ async function exportImage() {
             <!-- Template Style -->
             <div>
               <label class="block text-xs font-medium text-[#666666] mb-2">模板風格</label>
-              <div class="grid grid-cols-3 gap-2">
+              <div class="grid grid-cols-2 gap-2">
                 <button
                   v-for="tpl in TEMPLATE_STYLES"
                   :key="tpl.id"
@@ -219,6 +231,19 @@ async function exportImage() {
                   <div class="text-[10px] text-[#666666] mt-0.5 leading-tight">{{ tpl.desc }}</div>
                 </button>
               </div>
+
+              <!-- Optional White Sticker Border Toggle -->
+              <label
+                v-if="state.template === 'sticker'"
+                class="mt-2.5 flex items-center justify-between rounded-xl border border-[#E4E4EF] bg-[#F7F7FB] px-3 py-2 cursor-pointer"
+              >
+                <span class="text-xs font-medium text-[#222222]">白色貼紙細邊框</span>
+                <input
+                  type="checkbox"
+                  v-model="state.stickerWhiteBorder"
+                  class="h-4 w-4 accent-[#A6622B] cursor-pointer"
+                />
+              </label>
             </div>
 
             <!-- Background Theme -->
@@ -291,6 +316,7 @@ async function exportImage() {
               :template="state.template"
               :bg-theme-id="state.bgTheme"
               :aspect-ratio-id="state.aspectRatio"
+              :sticker-white-border="state.stickerWhiteBorder"
             />
 
             <!-- Mobile / Narrow Style Switcher -->
@@ -313,6 +339,18 @@ async function exportImage() {
                     {{ tpl.name }}
                   </button>
                 </div>
+
+                <label
+                  v-if="state.template === 'sticker'"
+                  class="mt-2 inline-flex items-center gap-2 rounded-xl border border-[#E4E4EF] bg-white px-3 py-1.5 text-xs font-medium text-[#222222] cursor-pointer"
+                >
+                  <input
+                    type="checkbox"
+                    v-model="state.stickerWhiteBorder"
+                    class="h-3.5 w-3.5 accent-[#A6622B] cursor-pointer"
+                  />
+                  <span>白色貼紙細邊框</span>
+                </label>
               </div>
 
               <div class="space-y-3">
@@ -391,8 +429,8 @@ async function exportImage() {
       <footer class="mt-10 rounded-2xl border border-[#E4E4EF] bg-white px-5 py-4 text-center">
         <p class="text-xs sm:text-sm text-[#666666]">
           <span>想搵香港邊間文具小店可以買手帳文具？</span>
-          <a
-            href="#stationery-map"
+          <a target="_blank"
+            href="https://sarcherc.github.io/stationery-map/"
             class="block sm:inline mt-1 sm:mt-0 sm:ml-1 font-semibold text-[#A6622B] underline underline-offset-4 hover:text-[#6E380B]"
           >
             前往『文具小店地圖』探索 →

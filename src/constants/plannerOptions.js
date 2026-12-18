@@ -10,34 +10,29 @@ export const SUBTITLE_PRESETS = [
 ]
 
 export const BRAND_PRESETS = [
-  'Hobonichi Techo',
-  'Hobonichi Weeks',
+  'Hobonichi',
   "Traveler's Notebook",
   'MD Notebook',
-  'Jibun Techo',
+  'Jibun',
   'Take A Note',
-  'Plotter',
   'Leuchtturm1917',
   'NOLTY',
-  'MUJI 無印良品',
+  'MUJI',
 ]
 
 export const SIZE_OPTIONS = [
   'A5',
   'B6',
   'A6',
-  'Weeks',
   'TN Regular',
   'TN Passport',
-  'B7 / Mini',
   '自訂',
 ]
 
 export const FORMAT_OPTIONS = [
   '一日一頁',
-  '週計畫 (Vertical)',
-  '週計畫 (Horizontal)',
-  '月計畫',
+  '週計劃',
+  '月計劃',
   '方眼',
   '空白',
   '橫線',
@@ -69,8 +64,8 @@ export const COLOR_SWATCHES = [
 export const TEMPLATE_STYLES = [
   {
     id: 'grid',
-    name: '文青網格風',
-    desc: '雜誌目錄與微格線筆記本質感',
+    name: 'Bullet Journal',
+    desc: '子彈筆記格線與左圖右列條目',
   },
   {
     id: 'polaroid',
@@ -78,13 +73,29 @@ export const TEMPLATE_STYLES = [
     desc: '獨立圓角卡片，色塊鮮明',
   },
   {
-    id: 'minimal',
-    name: '極簡清單風',
-    desc: '高留白設計，代表色圓點與俐落排版',
+    id: 'collage',
+    name: '拼貼手帳風',
+    desc: 'Memo 紙＋重疊 Label 標籤拼貼感',
+  },
+  {
+    id: 'igtag',
+    name: 'IG Post風',
+    desc: 'Instagram Feed外框與互動圖示排版',
   },
 ]
 
 export const BG_THEMES = [
+  {
+    id: 'gray',
+    name: '淺灰',
+    bg: '#F2F3F5',
+    text: '#232629',
+    muted: '#6B7280',
+    border: '#DCDEE3',
+    cardBg: '#FFFFFF',
+    gridLine: 'rgba(100, 110, 125, 0.18)',
+    isDark: false,
+  },
   {
     id: 'cream',
     name: '米白紙質感',
@@ -117,17 +128,6 @@ export const BG_THEMES = [
     cardBg: '#394B41',
     gridLine: 'rgba(244, 241, 234, 0.18)',
     isDark: true,
-  },
-  {
-    id: 'gray',
-    name: '淺灰',
-    bg: '#F2F3F5',
-    text: '#232629',
-    muted: '#6B7280',
-    border: '#DCDEE3',
-    cardBg: '#FFFFFF',
-    gridLine: 'rgba(100, 110, 125, 0.18)',
-    isDark: false,
   },
   {
     id: 'caramel',
@@ -173,7 +173,7 @@ export const ASPECT_RATIOS = [
   {
     id: '1:1',
     label: '1:1',
-    sub: '正方形',
+    sub: 'Square',
     width: 360,
     height: 360,
     outputLabel: '1080 × 1080 px',
@@ -186,6 +186,7 @@ export const SAMPLE_STATE = {
   template: 'grid',
   bgTheme: 'cream',
   aspectRatio: '9:16',
+  stickerWhiteBorder: true,
   planners: [
     {
       id: 'sample-1',
