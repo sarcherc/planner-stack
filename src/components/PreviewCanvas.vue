@@ -412,6 +412,8 @@ defineExpose({
                     v-if="item.photo"
                     :src="item.photo"
                     :alt="item.name || '手帳'"
+                    data-cutout-outline="grid"
+                    :data-outline-color="item.color"
                     class="max-w-full max-h-full w-auto h-auto block"
                     :style="{
                       filter: `drop-shadow(3px 0 0 ${item.color}) drop-shadow(-1.5px 0 0 ${item.color}) drop-shadow(0 1.5px 0 ${item.color}) drop-shadow(0 -1.5px 0 ${item.color})`,
@@ -703,6 +705,8 @@ defineExpose({
                     v-if="item.photo"
                     :src="item.photo"
                     :alt="item.name || '手帳'"
+                    data-cutout-outline="collage"
+                    :data-outline-color="item.color"
                     class="relative z-10 max-w-[92%] max-h-[92%] w-auto h-auto block"
                     :style="{
                       filter: `drop-shadow(1.5px 0 0 ${item.color}) drop-shadow(-1.5px 0 0 ${item.color}) drop-shadow(0 1.5px 0 ${item.color}) drop-shadow(0 -1.5px 0 ${item.color})`,

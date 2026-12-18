@@ -4,6 +4,7 @@ import html2canvas from 'html2canvas'
 import PlannerEditor from './components/PlannerEditor.vue'
 import PreviewCanvas from './components/PreviewCanvas.vue'
 import ExportModal from './components/ExportModal.vue'
+import { replaceOutlinedImagesForExport } from './utils/cutoutOutline'
 import {
   ASPECT_RATIOS,
   BG_THEMES,
@@ -127,6 +128,7 @@ async function exportImage() {
       backgroundColor: null,
       onclone: (_doc, clonedEl) => {
         clonedEl.style.transform = 'none'
+        replaceOutlinedImagesForExport(targetEl, _doc, clonedEl, 3)
         // Compensate for html2canvas baseline offset on Caveat/handwritten fonts
         clonedEl.querySelectorAll('.font-handwritten > div').forEach((el) => {
           el.style.position = 'relative'
