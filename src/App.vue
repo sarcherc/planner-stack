@@ -4,7 +4,11 @@ import html2canvas from 'html2canvas'
 import PlannerEditor from './components/PlannerEditor.vue'
 import PreviewCanvas from './components/PreviewCanvas.vue'
 import ExportModal from './components/ExportModal.vue'
-import { replaceOutlinedImagesForExport } from './utils/cutoutOutline'
+import {
+  prepareCrispSvgsForExport,
+  replaceOutlinedImagesForExport,
+  replaceSvgsForExport,
+} from './utils/cutoutOutline'
 import {
   ASPECT_RATIOS,
   BG_THEMES,
@@ -100,6 +104,13 @@ function removePlanner(index) {
   state.planners.splice(index, 1)
 }
 
+function movePlanner({ index, direction }) {
+  const targetIndex = index + direction
+  if (targetIndex < 0 || targetIndex >= state.planners.length) return
+  const [moved] = state.planners.splice(index, 1)
+  state.planners.splice(targetIndex, 0, moved)
+}
+
 function updatePlanner({ index, planner }) {
   state.planners[index] = planner
 }
@@ -121,6 +132,7 @@ async function exportImage() {
 
   try {
     await document.fonts.ready
+    const renderedSvgs = await prepareCrispSvgsForExport(targetEl, 3)
 
     const canvas = await html2canvas(targetEl, {
       scale: 3,
@@ -129,15 +141,7 @@ async function exportImage() {
       onclone: (_doc, clonedEl) => {
         clonedEl.style.transform = 'none'
         replaceOutlinedImagesForExport(targetEl, _doc, clonedEl, 3)
-        // Compensate for html2canvas baseline offset on Caveat/handwritten fonts
-        clonedEl.querySelectorAll('.font-handwritten > div').forEach((el) => {
-          el.style.position = 'relative'
-          el.style.top = '-3.5px'
-        })
-        clonedEl.querySelectorAll('.polaroid-size-badge').forEach((el) => {
-          el.style.paddingTop = '3.5px'
-          el.style.paddingBottom = '1px'
-        })
+        replaceSvgsForExport(_doc, clonedEl, renderedSvgs)
       },
     })
 
@@ -203,6 +207,7 @@ async function exportImage() {
             :planners="state.planners"
             @add-planner="addPlanner"
             @remove-planner="removePlanner"
+            @move-planner="movePlanner"
             @update-planner="updatePlanner"
           />
 

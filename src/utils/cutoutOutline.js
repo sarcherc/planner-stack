@@ -151,3 +151,77 @@ export function replaceOutlinedImagesForExport(origRoot, clonedDoc, clonedRoot, 
     clonedImg.parentNode?.replaceChild(canvas, clonedImg)
   })
 }
+
+/**
+ * Pre-rasterize SVG icons at export scale (e.g. 3x) so html2canvas doesn't
+ * rasterize them at 1x CSS size (12x12) and upscale them into jagged/clipped icons.
+ */
+export async function prepareCrispSvgsForExport(origRoot, scale = 3) {
+  const svgs = Array.from(origRoot.querySelectorAll('svg[data-export-svg]'))
+  const serializer = new XMLSerializer()
+
+  return Promise.all(
+    svgs.map(
+      (svg) =>
+        new Promise((resolve) => {
+          const cs = window.getComputedStyle(svg)
+          const width = parseFloat(cs.width) || 12
+          const height = parseFloat(cs.height) || 12
+          const pxW = Math.max(1, Math.round(width * scale))
+          const pxH = Math.max(1, Math.round(height * scale))
+
+          const clone = svg.cloneNode(true)
+          clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
+          clone.setAttribute('width', `${pxW}`)
+          clone.setAttribute('height', `${pxH}`)
+
+          const svgUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
+            serializer.serializeToString(clone)
+          )}`
+
+          const img = new Image()
+          img.onload = () => {
+            const canvas = document.createElement('canvas')
+            canvas.width = pxW
+            canvas.height = pxH
+            const ctx = canvas.getContext('2d')
+            if (ctx) {
+              ctx.drawImage(img, 0, 0, pxW, pxH)
+              resolve({ width, height, sourceCanvas: canvas })
+            } else {
+              resolve(null)
+            }
+          }
+          img.onerror = () => resolve(null)
+          img.src = svgUrl
+        })
+    )
+  )
+}
+
+/**
+ * Replace marked SVG icons inside html2canvas's cloned DOM with the 3x canvases.
+ */
+export function replaceSvgsForExport(clonedDoc, clonedRoot, renderedSvgs) {
+  if (!Array.isArray(renderedSvgs) || renderedSvgs.length === 0) return
+  const clonedSvgs = clonedRoot.querySelectorAll('svg[data-export-svg]')
+
+  clonedSvgs.forEach((clonedSvg, idx) => {
+    const item = renderedSvgs[idx]
+    if (!item?.sourceCanvas) return
+
+    const canvas = clonedDoc.createElement('canvas')
+    canvas.width = item.sourceCanvas.width
+    canvas.height = item.sourceCanvas.height
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+    ctx.drawImage(item.sourceCanvas, 0, 0)
+
+    canvas.style.width = `${item.width}px`
+    canvas.style.height = `${item.height}px`
+    canvas.style.display = 'block'
+    canvas.style.flexShrink = '0'
+
+    clonedSvg.parentNode?.replaceChild(canvas, clonedSvg)
+  })
+}

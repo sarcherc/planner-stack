@@ -35,3 +35,8 @@
   background-image: radial-gradient(#cdd3e2 1.25px, transparent 1.25px);
   background-size: 16px 16px;
 }
+
+/* Fix html2canvas FontMetrics baseline miscalculation caused by Tailwind's `img { display: block }` */
+body > div:not(#app) > img[width="1"][height="1"] {
+  display: inline !important;
+}

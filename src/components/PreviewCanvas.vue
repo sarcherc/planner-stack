@@ -156,18 +156,8 @@ function polaroidInnerBg(hex) {
 }
 
 function polaroidPhotoBoxStyle(item) {
-  const bg = polaroidInnerBg(item.color)
-  if (item.photo) {
-    return {
-      backgroundImage: `url(${item.photo})`,
-      backgroundSize: 'contain',
-      backgroundPosition: 'center',
-      backgroundRepeat: 'no-repeat',
-      backgroundColor: bg,
-    }
-  }
   return {
-    backgroundColor: bg,
+    backgroundColor: polaroidInnerBg(item.color),
   }
 }
 
@@ -517,21 +507,27 @@ defineExpose({
                   </div>
 
                   <div
-                    class="flex-1 min-h-0 rounded-lg relative"
+                    class="flex-1 min-h-0 rounded-lg relative overflow-hidden flex items-center justify-center"
                     :style="{
                       ...polaroidPhotoBoxStyle(item),
                       border: '1px solid rgba(0,0,0,0.08)',
                     }"
                   >
+                    <img
+                      v-if="item.photo"
+                      :src="item.photo"
+                      :alt="item.name || '手帳'"
+                      class="max-w-full max-h-full w-auto h-auto block"
+                    />
                     <span
                       v-if="!isSquare"
-                      class="polaroid-size-badge absolute top-1.5 right-1.5 text-[9px] font-medium px-1.5 py-0.5 rounded leading-tight"
+                      class="polaroid-size-badge absolute top-1.5 right-1.5 z-10 inline-flex items-center justify-center text-[9px] font-medium px-1.5 py-[3px] rounded leading-none"
                       :style="{
                         backgroundColor: 'rgba(255,255,255,0.88)',
                         color: '#222222',
                       }"
                     >
-                      {{ formatSize(item) }}
+                      <span class="polaroid-size-badge-text">{{ formatSize(item) }}</span>
                     </span>
                   </div>
 
@@ -539,9 +535,9 @@ defineExpose({
                     <div class="text-[13px] font-bold leading-normal break-words">
                       {{ item.name || '未命名手帳' }}
                     </div>
-                    <div v-if="!isSquare" class="flex items-center justify-between gap-1 mt-0.5">
+                    <div v-if="!isSquare" class="flex items-baseline justify-between gap-1 mt-0.5">
                       <span
-                        class="text-[10.5px] leading-normal break-words"
+                        class="text-[10.5px] leading-normal font-medium break-words"
                         :style="{ color: cardMutedColor(item.color) }"
                       >
                         {{ item.format }}
@@ -585,7 +581,7 @@ defineExpose({
                       }"
                     ></span>
                     <span
-                      class="font-semibold break-words text-[#262626]"
+                      class="ig-topbar-text font-semibold leading-none break-words text-[#262626]"
                       :class="isDense ? 'text-[8.5px]' : 'text-[9.5px]'"
                     >
                       {{ handle.trim() || 'my.2027.stack' }}
@@ -595,47 +591,50 @@ defineExpose({
                       title="verified"
                     ></span>
                   </div>
-                  <span class="text-[9px] tracking-widest text-[#262626] shrink-0">•••</span>
+                  <span class="flex items-center gap-[2px] shrink-0" aria-hidden="true">
+                    <span class="w-[2.5px] h-[2.5px] rounded-full bg-[#262626]"></span>
+                    <span class="w-[2.5px] h-[2.5px] rounded-full bg-[#262626]"></span>
+                    <span class="w-[2.5px] h-[2.5px] rounded-full bg-[#262626]"></span>
+                  </span>
                 </div>
 
                 <!-- IG Post Photo Area -->
                 <div
-                  class="flex-1 min-h-0 w-full"
+                  class="flex-1 min-h-0 w-full overflow-hidden flex items-center justify-center"
                   :style="{
                     backgroundColor: item.photo ? '#F4F4F6' : item.color,
                     borderTop: '1px solid rgba(0,0,0,0.06)',
                     borderBottom: '1px solid rgba(0,0,0,0.06)',
-                    ...(item.photo
-                      ? {
-                          backgroundImage: `url(${item.photo})`,
-                          backgroundSize: 'contain',
-                          backgroundPosition: 'center',
-                          backgroundRepeat: 'no-repeat',
-                        }
-                      : {}),
                   }"
-                ></div>
+                >
+                  <img
+                    v-if="item.photo"
+                    :src="item.photo"
+                    :alt="item.name || '手帳'"
+                    class="max-w-full max-h-full w-auto h-auto block"
+                  />
+                </div>
 
                 <!-- IG Action Icons + Caption -->
                 <div :class="isDense ? 'px-2 py-1' : 'px-2 py-1.5'">
                   <div class="flex items-center justify-between text-[#262626]">
                     <div class="flex items-center gap-2">
                       <!-- Heart -->
-                      <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <svg data-export-svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="#262626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
                       </svg>
                       <!-- Comment -->
-                      <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <svg data-export-svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="#262626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
                       </svg>
                       <!-- Share -->
-                      <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <svg data-export-svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="#262626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="22" y1="2" x2="11" y2="13" />
                         <polygon points="22 2 15 22 11 13 2 9 22 2" />
                       </svg>
                     </div>
                     <!-- Bookmark -->
-                    <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <svg data-export-svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="#262626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
                     </svg>
                   </div>

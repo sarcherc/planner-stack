@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { onMounted, onUnmounted, ref } from 'vue'
 import {
   BRAND_PRESETS,
   COLOR_SWATCHES,
@@ -22,6 +22,7 @@ const emit = defineEmits([
   'update:subtitle',
   'add-planner',
   'remove-planner',
+  'move-planner',
   'update-planner',
 ])
 
@@ -29,6 +30,45 @@ const expandedId = ref(props.planners[0]?.id ?? null)
 const customBrandMode = ref({})
 const uploadingMap = ref({})
 const uploadErrorMap = ref({})
+const pendingDelete = ref(null)
+
+function requestDelete(planner) {
+  pendingDelete.value = {
+    id: planner.id,
+    name: planner.name?.trim() || '未命名手帳',
+  }
+}
+
+function cancelDelete() {
+  pendingDelete.value = null
+}
+
+function confirmDelete() {
+  if (!pendingDelete.value) return
+  const targetId = pendingDelete.value.id
+  const idx = props.planners.findIndex((p) => p.id === targetId)
+  if (idx !== -1) {
+    if (expandedId.value === targetId) {
+      expandedId.value = null
+    }
+    emit('remove-planner', idx)
+  }
+  pendingDelete.value = null
+}
+
+function onKeydown(event) {
+  if (event.key === 'Escape' && pendingDelete.value) {
+    cancelDelete()
+  }
+}
+
+onMounted(() => {
+  window.addEventListener('keydown', onKeydown)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('keydown', onKeydown)
+})
 
 function toggleExpand(id) {
   expandedId.value = expandedId.value === id ? null : id
@@ -192,6 +232,50 @@ function generateSubtitle() {
             class="flex items-center justify-between gap-2 px-3.5 py-2.5 cursor-pointer hover:bg-[#F1F5FB]"
           >
             <div class="flex items-center gap-2.5 min-w-0">
+              <div class="flex flex-col items-center gap-0.5 shrink-0" @click.stop>
+                <button
+                  type="button"
+                  :disabled="index === 0"
+                  @click="emit('move-planner', { index, direction: -1 })"
+                  @keydown.enter.stop
+                  class="flex h-5 w-6 items-center justify-center rounded-md text-[#6E380B] hover:bg-[#E6ECF7] active:bg-[#DCE4F3] disabled:opacity-25 disabled:hover:bg-transparent disabled:cursor-not-allowed transition"
+                  title="往上移"
+                  aria-label="往上移"
+                >
+                  <svg
+                    class="h-3.5 w-3.5"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M8 12.5V3.5M4.25 7.25L8 3.5l3.75 3.75" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  :disabled="index === planners.length - 1"
+                  @click="emit('move-planner', { index, direction: 1 })"
+                  @keydown.enter.stop
+                  class="flex h-5 w-6 items-center justify-center rounded-md text-[#6E380B] hover:bg-[#E6ECF7] active:bg-[#DCE4F3] disabled:opacity-25 disabled:hover:bg-transparent disabled:cursor-not-allowed transition"
+                  title="往下移"
+                  aria-label="往下移"
+                >
+                  <svg
+                    class="h-3.5 w-3.5"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M8 3.5v9M4.25 8.75L8 12.5l3.75-3.75" />
+                  </svg>
+                </button>
+              </div>
               <span
                 class="h-4 w-4 shrink-0 rounded-full border border-black/15"
                 :style="{ backgroundColor: planner.color }"
@@ -206,11 +290,12 @@ function generateSubtitle() {
               </div>
             </div>
 
-            <div class="flex items-center gap-1.5 shrink-0">
+            <div class="flex items-center gap-2.5 shrink-0">
               <button
                 type="button"
-                @click.stop="emit('remove-planner', index)"
-                class="rounded-lg px-2 py-1 text-xs text-[#A85848] hover:bg-[#A85848]/10"
+                @click.stop="requestDelete(planner)"
+                @keydown.enter.stop
+                class="rounded-lg px-2 py-1 text-xs text-[#A85848] hover:bg-[#A85848]/10 transition"
                 title="刪除這本手帳"
               >
                 刪除
@@ -396,5 +481,45 @@ function generateSubtitle() {
         </div>
       </div>
     </section>
+
+    <!-- 刪除確認視窗 -->
+    <Teleport to="body">
+      <div
+        v-if="pendingDelete"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="delete-confirm-title"
+        @click.self="cancelDelete"
+      >
+        <div class="w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl border border-[#E4E4EF]">
+          <h3
+            id="delete-confirm-title"
+            class="font-serif-tc text-base font-semibold text-[#222222]"
+          >
+            確定要刪除這本手帳嗎？
+          </h3>
+          <p class="mt-2 text-xs leading-relaxed text-[#666666]">
+            即將刪除「<span class="font-medium text-[#222222]">{{ pendingDelete.name }}</span>」，刪除後將無法復原此手帳的設定。
+          </p>
+          <div class="mt-5 flex items-center justify-end gap-2">
+            <button
+              type="button"
+              @click="cancelDelete"
+              class="rounded-xl border border-[#E4E4EF] bg-[#F1F5FB] px-3.5 py-2 text-xs font-medium text-[#6E380B] hover:bg-[#E6ECF7] transition"
+            >
+              取消
+            </button>
+            <button
+              type="button"
+              @click="confirmDelete"
+              class="rounded-xl bg-[#A85848] px-4 py-2 text-xs font-medium text-white hover:bg-[#8E4638] transition"
+            >
+              確認刪除
+            </button>
+          </div>
+        </div>
+      </div>
+    </Teleport>
   </div>
 </template>

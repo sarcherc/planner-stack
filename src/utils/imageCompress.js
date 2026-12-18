@@ -1,8 +1,8 @@
 /**
- * Read an image File via FileReader, resize it so width <= maxWidth (default 600px),
+ * Read an image File via FileReader, resize it so width <= maxWidth (default 960px),
  * and return a compressed Base64 Data URL.
  */
-export function compressImageToBase64(file, maxWidth = 600, quality = 0.85) {
+export function compressImageToBase64(file, maxWidth = 960, quality = 0.9) {
   return new Promise((resolve, reject) => {
     if (!file || !file.type.startsWith('image/')) {
       reject(new Error('請選擇有效的圖片檔案'))

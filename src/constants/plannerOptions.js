@@ -190,21 +190,12 @@ export const SAMPLE_STATE = {
   planners: [
     {
       id: 'sample-1',
-      name: 'Hobonichi Weeks',
+      name: 'Hobonichi',
       size: 'Weeks',
       customSize: '',
       format: '週計畫 (Horizontal)',
       usage: '工作',
       color: '#2F483E',
-    },
-    {
-      id: 'sample-2',
-      name: 'Hobonichi Techo',
-      size: 'A6',
-      customSize: '',
-      format: '一日一頁',
-      usage: '日記',
-      color: '#DFB6B2',
     },
     {
       id: 'sample-3',
@@ -214,15 +205,6 @@ export const SAMPLE_STATE = {
       format: '空白',
       usage: '旅行',
       color: '#CBB89D',
-    },
-    {
-      id: 'sample-4',
-      name: 'MD Notebook',
-      size: 'A5',
-      customSize: '',
-      format: '方眼',
-      usage: '閱讀/筆記',
-      color: '#EFEAE0',
     }
   ],
 }
@@ -230,7 +212,7 @@ export const SAMPLE_STATE = {
 export function createEmptyPlanner() {
   return {
     id: `planner-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-    name: 'Hobonichi Techo',
+    name: 'Hobonichi',
     size: 'A6',
     customSize: '',
     format: '一日一頁',
