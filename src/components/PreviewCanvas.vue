@@ -507,7 +507,7 @@ defineExpose({
                   </div>
 
                   <div
-                    class="flex-1 min-h-0 rounded-lg relative overflow-hidden flex items-center justify-center"
+                    class="flex-1 min-h-0 rounded-lg relative overflow-hidden flex items-center justify-center p-1.5"
                     :style="{
                       ...polaroidPhotoBoxStyle(item),
                       border: '1px solid rgba(0,0,0,0.08)',
@@ -517,7 +517,12 @@ defineExpose({
                       v-if="item.photo"
                       :src="item.photo"
                       :alt="item.name || '手帳'"
+                      data-cutout-outline="polaroid"
+                      data-outline-color="#FFFFFF"
                       class="max-w-full max-h-full w-auto h-auto block"
+                      :style="{
+                        filter: 'drop-shadow(2px 0 0 #FFFFFF) drop-shadow(-2px 0 0 #FFFFFF) drop-shadow(0 2px 0 #FFFFFF) drop-shadow(0 -2px 0 #FFFFFF)',
+                      }"
                     />
                     <span
                       v-if="!isSquare"
@@ -600,7 +605,7 @@ defineExpose({
 
                 <!-- IG Post Photo Area -->
                 <div
-                  class="flex-1 min-h-0 w-full overflow-hidden flex items-center justify-center"
+                  class="flex-1 min-h-0 w-full overflow-hidden flex items-center justify-center p-1.5"
                   :style="{
                     backgroundColor: item.photo ? '#F4F4F6' : item.color,
                     borderTop: '1px solid rgba(0,0,0,0.06)',
@@ -611,7 +616,12 @@ defineExpose({
                     v-if="item.photo"
                     :src="item.photo"
                     :alt="item.name || '手帳'"
+                    data-cutout-outline="igtag"
+                    :data-outline-color="item.color"
                     class="max-w-full max-h-full w-auto h-auto block"
+                    :style="{
+                      filter: `drop-shadow(1.5px 0 0 ${item.color}) drop-shadow(-1.5px 0 0 ${item.color}) drop-shadow(0 1.5px 0 ${item.color}) drop-shadow(0 -1.5px 0 ${item.color})`,
+                    }"
                   />
                 </div>
 

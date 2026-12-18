@@ -1,6 +1,8 @@
 const OUTLINE_PRESETS = {
   grid: { left: 1.5, right: 3, top: 1.5, bottom: 1.5 },
   collage: { left: 1.5, right: 1.5, top: 1.5, bottom: 1.5 },
+  polaroid: { left: 2, right: 2, top: 2, bottom: 2 },
+  igtag: { left: 1.5, right: 1.5, top: 1.5, bottom: 1.5 },
 }
 
 /**
@@ -124,10 +126,10 @@ export function replaceOutlinedImagesForExport(origRoot, clonedDoc, clonedRoot, 
     const color = clonedImg.getAttribute('data-outline-color')
     if (!color) return
 
-    const useClonedRect = clonedImg.complete && clonedImg.naturalWidth > 0
-    const rect = useClonedRect ? clonedImg.getBoundingClientRect() : null
-    const displayWidth = rect && rect.width > 0 ? rect.width : origImg.offsetWidth
-    const displayHeight = rect && rect.height > 0 ? rect.height : origImg.offsetHeight
+    const displayWidth =
+      clonedImg.offsetWidth > 0 ? clonedImg.offsetWidth : origImg.offsetWidth
+    const displayHeight =
+      clonedImg.offsetHeight > 0 ? clonedImg.offsetHeight : origImg.offsetHeight
 
     const result = createOutlinedCanvas(clonedDoc, origImg, {
       displayWidth,
